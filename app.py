@@ -82,14 +82,13 @@ QUESTIONS = [
 def get_db():
     """
     Connect to PostgreSQL.
-
-    DATABASE_URL must be set in Render Environment Variables.
+    DATABASE_URL must be configured in Render.
     """
 
     if not DATABASE_URL:
         raise RuntimeError(
             "DATABASE_URL is not set. "
-            "Please add DATABASE_URL to your environment variables."
+            "Please add DATABASE_URL to Render Environment Variables."
         )
 
     import psycopg
@@ -129,11 +128,34 @@ def init_db():
 
 
 # =========================================================
+# INITIALIZE DATABASE
+# =========================================================
+#
+# IMPORTANT:
+# Gunicorn imports this file as a module.
+# Therefore init_db() must run outside __main__.
+#
+
+try:
+    init_db()
+    print("========================================")
+    print("Database initialized successfully.")
+    print("========================================")
+
+except Exception as error:
+    print("========================================")
+    print("Database initialization failed:")
+    print(error)
+    print("========================================")
+
+
+# =========================================================
 # HOME
 # =========================================================
 
 @app.route("/")
 def index():
+
     return render_template(
         "index.html",
         questions=QUESTIONS
@@ -176,8 +198,7 @@ def submit():
 
             cur.execute(
                 """
-                INSERT INTO responses
-                (
+                INSERT INTO responses (
                     name,
                     answers,
                     created_at
@@ -195,6 +216,10 @@ def submit():
             )
 
         conn.commit()
+
+    except Exception:
+        conn.rollback()
+        raise
 
     finally:
         conn.close()
@@ -217,13 +242,15 @@ def thanks():
 
 
 # =========================================================
-# ADMIN LOGIN PAGE
+# ADMIN
 # =========================================================
 
 @app.route("/admin")
 def admin():
 
+    # User is not logged in
     if not session.get("admin"):
+
         return render_template(
             "login.html"
         )
@@ -256,13 +283,16 @@ def admin():
     for row in rows:
 
         try:
+
             answers = json.loads(
                 row["answers"]
             )
+
         except (
             json.JSONDecodeError,
             TypeError
         ):
+
             answers = {}
 
         responses.append(
@@ -328,6 +358,7 @@ def admin_logout():
 def delete_response(response_id):
 
     if not session.get("admin"):
+
         return redirect(
             url_for("admin")
         )
@@ -348,7 +379,13 @@ def delete_response(response_id):
 
         conn.commit()
 
+    except Exception:
+
+        conn.rollback()
+        raise
+
     finally:
+
         conn.close()
 
     return redirect(
@@ -375,14 +412,16 @@ def health():
                     "SELECT 1"
                 )
 
-                cur.fetchone()
+                result = cur.fetchone()
 
         finally:
+
             conn.close()
 
         return {
             "status": "ok",
-            "database": "connected"
+            "database": "connected",
+            "test": result
         }, 200
 
     except Exception as error:
@@ -395,24 +434,10 @@ def health():
 
 
 # =========================================================
-# START SERVER
+# LOCAL SERVER
 # =========================================================
 
 if __name__ == "__main__":
-
-    # Create database table
-    # when running locally or on a server.
-
-    try:
-        init_db()
-
-    except Exception as error:
-
-        print(
-            "Database initialization failed:"
-        )
-
-        print(error)
 
     app.run(
         host="0.0.0.0",
