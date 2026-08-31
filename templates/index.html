@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>یه جای کوچیک برای چند سؤال ✨</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+</head>
+
+<body>
+
+<div class="background-stars"></div>
+
+<main class="container">
+
+    <!-- HERO -->
+
+    <section
+        class="hero-card glass"
+        id="hero"
+    >
+
+        <div class="moon">
+            ☾
+        </div>
+
+        <div class="eyebrow">
+            A tiny corner of the internet
+        </div>
+
+        <h1>
+            چند سؤال کوچیک...
+            <span>
+                برای یه آدم خاص ✨
+            </span>
+        </h1>
+
+        <p class="description">
+            اینجا قرار نیست جواب درست یا غلطی وجود داشته باشه.
+            فقط خودت باش :)
+        </p>
+
+        <button
+            type="button"
+            class="primary-button"
+            id="startButton"
+        >
+            شروع کنیم
+            <span>→</span>
+        </button>
+
+        <div class="signature">
+           ♥  created by Alireza
+        </div>
+
+    </section>
+
+
+    <!-- FORM -->
+
+    <section
+        class="form-card glass hidden"
+        id="formCard"
+    >
+
+        <div class="progress-area">
+
+            <div class="progress-track">
+                <div
+                    class="progress-bar"
+                    id="progressBar"
+                ></div>
+            </div>
+
+            <span id="progressText">
+                مرحله 1
+            </span>
+
+        </div>
+
+
+        <form
+            action="{{ url_for('submit') }}"
+            method="POST"
+            id="questionForm"
+        >
+
+            <!-- NAME -->
+
+            <div
+                class="step active"
+                data-step="0"
+            >
+
+                <div class="eyebrow">
+                    اول یه اسم کوچولو ✦
+                </div>
+
+                <h2>
+                    اسمت رو چی صدا کنیم؟
+                </h2>
+
+                <p class="question-description">
+                    اسم یا لقبی که دوست داری اینجا باهاش شناخته بشی.
+                </p>
+
+                <input
+                    type="text"
+                    name="name"
+                    id="name"
+                    maxlength="60"
+                    placeholder="مثلاً nova ..."
+                    autocomplete="off"
+                    required
+                >
+
+                <div class="actions right">
+                    <button
+                        type="button"
+                        class="primary-button next-button"
+                    >
+                        ادامه
+                        <span>→</span>
+                    </button>
+                </div>
+
+            </div>
+
+
+            <!-- QUESTIONS -->
+
+            {% for question in questions %}
+
+            <div
+                class="step"
+                data-step="{{ loop.index }}"
+            >
+
+                <div class="eyebrow">
+                    یه سؤال دیگه ✦
+                </div>
+
+                <h2>
+                    {{ question.title }}
+                </h2>
+
+                {% if question.type == "choice" %}
+
+                <div class="choices">
+
+                    {% for option in question.options %}
+
+                    <label class="choice">
+
+                        <input
+                            type="radio"
+                            name="{{ question.id }}"
+                            value="{{ option }}"
+                            required
+                        >
+
+                        <span>
+                            {{ option }}
+                        </span>
+
+                    </label>
+
+                    {% endfor %}
+
+                </div>
+
+                {% elif question.type == "textarea" %}
+
+                <textarea
+                    name="{{ question.id }}"
+                    maxlength="1000"
+                    placeholder="{{ question.placeholder }}"
+                    required
+                ></textarea>
+
+                {% endif %}
+
+
+                <div class="actions">
+
+                    <button
+                        type="button"
+                        class="ghost-button prev-button"
+                    >
+                        قبلی
+                    </button>
+
+                    <button
+                        type="button"
+                        class="primary-button next-button"
+                    >
+                        ادامه
+                        <span>→</span>
+                    </button>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+
+            <!-- FINAL -->
+
+            <div
+                class="step"
+                data-step="{{ questions|length + 1 }}"
+            >
+
+                <div class="final-symbol">
+                    ✦
+                </div>
+
+                <div class="eyebrow">
+                    تقریباً تموم شد
+                </div>
+
+                <h2>
+                    جواب‌ها ثبت بشن؟
+                </h2>
+
+                <p class="description">
+                    آخرین قدمه :)
+                    <br>
+                    بعدش یه پیام کوچیک مخصوص خودت می‌بینی.
+                </p>
+
+                <div class="actions">
+
+                    <button
+                        type="button"
+                        class="ghost-button prev-button"
+                    >
+                        برگردیم
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="primary-button"
+                    >
+                        ثبت جواب‌ها
+                        <span>✦</span>
+                    </button>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+
+<script
+    src="{{ url_for('static', filename='app.js') }}"
+></script>
+
+</body>
+</html>

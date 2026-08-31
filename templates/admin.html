@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>پنل خصوصی ✦</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+
+    <style>
+
+        .admin-container {
+
+            width: min(1000px, 92%);
+
+            margin: auto;
+
+            padding:
+                35px 0
+                60px;
+        }
+
+
+        .admin-header {
+
+            padding:
+                25px;
+
+            margin-bottom:
+                20px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            gap: 20px;
+        }
+
+
+        .admin-header h1 {
+
+            margin:
+                7px 0;
+        }
+
+
+        .count {
+
+            color:
+                var(--muted);
+        }
+
+
+        .responses {
+
+            display: grid;
+
+            gap: 18px;
+        }
+
+
+        .response-card {
+
+            padding:
+                25px;
+        }
+
+
+        .response-header {
+
+            display: flex;
+
+            align-items: flex-start;
+
+            justify-content: space-between;
+
+            gap: 15px;
+
+            margin-bottom: 20px;
+        }
+
+
+        .response-header h2 {
+
+            margin:
+                0 0 4px;
+        }
+
+
+        .date {
+
+            color:
+                #8d95ad;
+
+            font-size:
+                .78rem;
+        }
+
+
+        .delete-button {
+
+            border: none;
+
+            border-radius:
+                12px;
+
+            padding:
+                10px 15px;
+
+            color:
+                #ff9bad;
+
+            background:
+                rgba(255,80,120,.09);
+
+            border:
+                1px solid
+                rgba(255,80,120,.18);
+
+            cursor:
+                pointer;
+
+            font-family:
+                inherit;
+        }
+
+
+        .answer {
+
+            border-top:
+                1px solid
+                rgba(255,255,255,.08);
+
+            padding:
+                15px 0;
+        }
+
+
+        .answer-label {
+
+            color:
+                var(--cyan);
+
+            font-size:
+                .75rem;
+
+            font-weight:
+                800;
+        }
+
+
+        .answer-value {
+
+            margin-top:
+                6px;
+
+            line-height:
+                1.9;
+
+            white-space:
+                pre-wrap;
+
+            overflow-wrap:
+                anywhere;
+        }
+
+
+        .empty {
+
+            padding:
+                50px;
+
+            text-align:
+                center;
+
+            color:
+                var(--muted);
+        }
+
+
+        @media (max-width: 650px) {
+
+            .admin-header,
+            .response-header {
+
+                flex-direction:
+                    column;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="background-stars"></div>
+
+<main class="admin-container">
+
+    <header class="admin-header glass">
+
+        <div>
+
+            <div class="eyebrow">
+                Private dashboard
+            </div>
+
+            <h1>
+                پاسخ‌ها ✦
+            </h1>
+
+            <div class="count">
+                {{ responses|length }} پاسخ ثبت شده
+            </div>
+
+        </div>
+
+
+        <form
+            method="POST"
+            action="{{ url_for('admin_logout') }}"
+        >
+
+            <button
+                type="submit"
+                class="ghost-button"
+            >
+                خروج
+            </button>
+
+        </form>
+
+    </header>
+
+
+    <section class="responses">
+
+        {% if responses %}
+
+            {% for response in responses %}
+
+            <article class="response-card glass">
+
+                <div class="response-header">
+
+                    <div>
+
+                        <h2>
+                            {{ response.name }}
+                        </h2>
+
+                        <div class="date">
+                            {{ response.created_at }}
+                        </div>
+
+                    </div>
+
+
+                    <form
+                        method="POST"
+                        action="/admin/delete/{{ response.id }}"
+                        onsubmit="return confirm('این پاسخ حذف شود؟');"
+                    >
+
+                        <button
+                            type="submit"
+                            class="delete-button"
+                        >
+                            حذف
+                        </button>
+
+                    </form>
+
+                </div>
+
+
+                {% for key, value in response.answers.items() %}
+
+                <div class="answer">
+
+                    <div class="answer-label">
+
+                        {% if key == "mood" %}
+                            حس امروز
+                        {% elif key == "favorite" %}
+                            انتخاب
+                        {% elif key == "memory" %}
+                            خاطره
+                        {% elif key == "message" %}
+                            پیام
+                        {% else %}
+                            {{ key }}
+                        {% endif %}
+
+                    </div>
+
+
+                    <div class="answer-value">
+
+                        {{ value if value else "—" }}
+
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+            </article>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty glass">
+
+                هنوز جوابی ثبت نشده 🌙
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</main>
+
+</body>
+
+</html>

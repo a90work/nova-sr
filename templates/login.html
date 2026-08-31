@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>ورود به پنل 🔐</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+
+    <style>
+
+        .login-wrapper {
+
+            min-height: 100vh;
+
+            display: grid;
+
+            place-items: center;
+
+            width: min(600px, 92%);
+
+            margin: auto;
+        }
+
+
+        .login-card {
+
+            width: 100%;
+
+            padding:
+                45px 30px;
+        }
+
+
+        .login-card form {
+
+            margin-top: 25px;
+        }
+
+
+        .login-button {
+
+            width: 100%;
+
+            margin-top: 5px;
+        }
+
+
+        .error-box {
+
+            margin:
+                15px 0;
+
+            padding:
+                12px 15px;
+
+            color:
+                #ff9bae;
+
+            background:
+                rgba(255,80,120,.10);
+
+            border:
+                1px solid
+                rgba(255,80,120,.20);
+
+            border-radius: 14px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="background-stars"></div>
+
+<main class="login-wrapper">
+
+    <section class="login-card glass">
+
+        <div class="eyebrow">
+            Private area
+        </div>
+
+        <h1>
+            ورود به پنل 🔐
+        </h1>
+
+        <p class="description">
+
+            این قسمت خصوصی است.
+
+        </p>
+
+
+        {% if error %}
+
+        <div class="error-box">
+            {{ error }}
+        </div>
+
+        {% endif %}
+
+
+        <form
+            action="{{ url_for('admin_login') }}"
+            method="POST"
+        >
+
+            <input
+                type="password"
+                name="password"
+                placeholder="رمز ورود"
+                autocomplete="current-password"
+                required
+            >
+
+
+            <button
+                type="submit"
+                class="primary-button login-button"
+            >
+                ورود
+            </button>
+
+        </form>
+
+    </section>
+
+</main>
+
+</body>
+
+</html>
